@@ -1,0 +1,6 @@
+android/build/
+android/assets/www/
+android/lastmark.keystore
+*.idsig
+UI.html.txt
+darkmode.html.txt
