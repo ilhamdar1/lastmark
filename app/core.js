@@ -6,8 +6,110 @@
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const ID_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const ID_WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
   const HMS = 3600 * 1000;
   const DAY = 24 * HMS;
+
+  /* UI strings keyed by their English text; Indonesian only. */
+  const ID = {
+    'Storage full — could not save': 'Penyimpanan penuh — gagal menyimpan',
+    'Just now': 'Baru saja', 'min ago': 'mnt lalu', 'hour ago': 'jam lalu', 'hours ago': 'jam lalu',
+    'Yesterday': 'Kemarin', 'Today': 'Hari ini', 'days ago': 'hari lalu', 'now': 'baru saja',
+    'm ago': 'm lalu', 'h ago': 'j lalu', 'TODAY': 'HARI INI', 'YESTERDAY': 'KEMARIN', 'DAYS AGO': 'HARI LALU',
+    'Good morning': 'Selamat pagi', 'Good afternoon': 'Selamat siang', 'Good evening': 'Selamat malam',
+    'Completed': 'Selesai', 'Weekly': 'Mingguan', 'Monthly': 'Bulanan', 'Every': 'Setiap', 'days': 'hari', 'None': 'Tidak ada',
+    'Every 14 days': 'Setiap 14 hari',
+    'Chapter': 'Bab', 'Page': 'Halaman', 'Minute': 'Menit', 'Hour': 'Jam', 'Module': 'Modul', 'Custom': 'Kustom',
+    'Season': 'Season', 'Episode': 'Episode', 'Level': 'Level',
+    'Home': 'Beranda', 'Entries': 'Entri', 'History': 'Riwayat', 'Settings': 'Pengaturan',
+    'Create new entry': 'Buat entri baru', 'Back': 'Kembali', 'Not found': 'Tidak ditemukan', 'not found': 'tidak ditemukan',
+    'It may have been deleted. Go back to your entries.': 'Mungkin sudah dihapus. Kembali ke entri kamu.',
+    'Back to entries': 'Kembali ke entri', 'Checkpoint': 'Checkpoint', 'Timestamp': 'Timestamp',
+    'Updated': 'Diperbarui', 'Last done:': 'Terakhir:', 'Done Today': 'Selesai Hari Ini', 'Done Today ✓': 'Selesai Hari Ini ✓',
+    'Nothing recorded yet.': 'Belum ada yang tercatat.', 'Active Entries': 'Entri Aktif', 'Checkpoints': 'Checkpoint',
+    'Activities': 'Aktivitas', 'Continue Tracking': 'Lanjut Lacak', 'See all': 'Lihat semua',
+    'No checkpoints yet': 'Belum ada checkpoint', 'Create a checkpoint to track where you left off.': 'Buat checkpoint untuk mencatat posisi terakhirmu.',
+    'Last Done': 'Terakhir Dilakukan', 'No activities yet': 'Belum ada aktivitas',
+    'Create a timestamp to remember when something last happened.': 'Buat timestamp untuk mengingat kapan terakhir suatu hal terjadi.',
+    'Recently Updated': 'Baru Diperbarui', 'Archived': 'Diarsipkan',
+    'No matching entries': 'Tidak ada entri yang cocok', 'Try another search term or create a new Checkpoint or Timestamp.': 'Coba kata kunci lain atau buat Checkpoint / Timestamp baru.',
+    'All Entries': 'Semua Entri', 'Search titles, units, or tags': 'Cari judul, unit, atau tag',
+    'All': 'Semua', 'Timestamps': 'Timestamp', 'Pinned': 'Disematkan', 'Archived: On': 'Diarsipkan: Ya',
+    'Entry categories': 'Kategori entri', 'Entry actions for': 'Aksi entri untuk', 'Show archived entries': 'Tampilkan entri diarsipkan',
+    'Sort entries': 'Urutkan entri', 'More actions': 'Aksi lainnya', 'Back': 'Kembali',
+    'Checkpoint Updated': 'Checkpoint Diperbarui', 'Timestamp Recorded': 'Timestamp Tercatat', 'No history yet': 'Belum ada riwayat',
+    'Updates to your checkpoints and timestamps will show up here.': 'Pembaruan checkpoint dan timestamp kamu akan muncul di sini.',
+    "Everything you've recorded.": 'Semua yang sudah kamu catat.', 'All time': 'Sepanjang waktu',
+    'Checkpoint Updates': 'Pembaruan Checkpoint', 'Timestamp Events': 'Kejadian Timestamp', 'Filter by date range': 'Filter rentang tanggal',
+    'History event types': 'Jenis kejadian riwayat', 'No updates recorded yet.': 'Belum ada pembaruan tercatat.',
+    'This entry is archived.': 'Entri ini diarsipkan.', 'Last updated:': 'Terakhir diperbarui:', 'Quick Update': 'Update Cepat',
+    'Add an update note (optional)': 'Tambah catatan update (opsional)', 'Update Progress': 'Simpan Progres', 'Progress History': 'Riwayat Progres',
+    'Details': 'Detail', 'Created:': 'Dibuat:', 'Unarchive Entry': 'Batal Arsipkan', 'Archive Entry': 'Arsipkan Entri',
+    'Decrease episode': 'Kurangi episode', 'Increase episode': 'Tambah episode', 'History item options': 'Opsi riwayat',
+    'Current progress': 'Progres saat ini', 'Last performed:': 'Terakhir dilakukan:', 'Repeat': 'Ulangi', 'Next due': 'Jatuh tempo',
+    'Mark as Done Today': 'Tandai Selesai Hari Ini', 'Previous Occurrences': 'Kejadian Sebelumnya', '+ Add': '+ Tambah',
+    'General Notes': 'Catatan Umum', 'No notes yet.': 'Belum ada catatan.', 'Occurrence options': 'Opsi kejadian',
+    'Elapsed time': 'Waktu berlalu',
+    'New Entry': 'Entri Baru', 'New Checkpoint': 'Checkpoint Baru', 'Track where you left off.': 'Catat posisi terakhirmu.',
+    'New Timestamp': 'Timestamp Baru', 'Remember when something last happened.': 'Ingat kapan terakhir suatu hal terjadi.',
+    'Close': 'Tutup', 'Edit Checkpoint': 'Edit Checkpoint', 'Title': 'Judul',
+    'e.g., One Piece, The Hobbit, Elden Ring': 'mis. One Piece, The Hobbit, Elden Ring',
+    'Compound (S / Ep)': 'Gabungan (S / Ep)', 'Value': 'Nilai', 'Target (optional)': 'Target (opsional)',
+    'Progress unit': 'Satuan progres', 'Unit name (e.g., Chapter, Mile, Point)': 'Nama satuan (mis. Bab, Mil, Poin)',
+    'Optional details': 'Detail opsional', 'Initial note': 'Catatan awal',
+    'Where did you pause? e.g., Continued the Egghead arc.': 'Di mana kamu berhenti? mis. Lanjut arc Egghead.',
+    'Description': 'Deskripsi', 'Short summary or source': 'Ringkasan singkat atau sumber', 'Tags': 'Tag',
+    'manga, weekly, reading': 'manga, mingguan, bacaan', 'Cover preview': 'Pratinjau cover', 'Remove cover': 'Hapus cover',
+    'Change cover image': 'Ganti gambar cover', 'Add cover image': 'Tambah gambar cover',
+    'Save Changes': 'Simpan Perubahan', 'Save Checkpoint': 'Simpan Checkpoint', 'Edit Timestamp': 'Edit Timestamp',
+    'Activity name': 'Nama aktivitas', 'e.g., Changed bedsheets, Serviced motorcycle': 'mis. Ganti sprei, Servis motor',
+    'When did this last happen?': 'Kapan terakhir terjadi?', 'Pick date': 'Pilih tanggal', 'Date': 'Tanggal',
+    'Time (optional)': 'Waktu (opsional)', 'Repeat interval': 'Interval ulang',
+    'General notes (optional)': 'Catatan umum (opsional)', 'Note (optional)': 'Catatan (opsional)',
+    'Wash on gentle cycle, spare in the drawer…': 'Cuci siklus lembut, cadangannya di laci…',
+    'Add context for this occurrence': 'Tambah konteks untuk kejadian ini', 'Tags (optional)': 'Tag (opsional)',
+    'home, chores, bedroom': 'rumah, tugas, kamar', 'Save Timestamp': 'Simpan Timestamp',
+    'Guest': 'Tamu', 'No email added': 'Belum ada email', 'Edit profile': 'Edit profil',
+    'Appearance': 'Tampilan', 'Light': 'Terang', 'Dark': 'Gelap', 'System': 'Sistem', 'Language': 'Bahasa',
+    'Preferences': 'Preferensi', 'Date Format': 'Format Tanggal', 'Time Format': 'Format Waktu',
+    'First Day of Week': 'Hari Pertama Minggu', 'Default Dashboard View': 'Tampilan Beranda',
+    'Install App': 'Instal Aplikasi', 'Restore': 'Pulihkan', '12-hour': '12 jam', '24-hour': '24 jam',
+    '12-hour (2:30 PM)': '12 jam (2:30 PM)', '24-hour (14:30)': '24 jam (14:30)',
+    'Monday': 'Senin', 'Sunday': 'Minggu', 'Mixed': 'Campuran',
+    'Update options': 'Opsi pembaruan', 'Delete this update': 'Hapus pembaruan ini', 'Delete occurrence': 'Hapus kejadian',
+    'Add previous occurrence': 'Tambah kejadian sebelumnya', 'Time': 'Waktu', 'Add Occurrence': 'Tambah Kejadian',
+    'Filter by month': 'Filter berdasarkan bulan', 'Edit Profile': 'Edit Profil', 'Name': 'Nama', 'Your name': 'Nama kamu',
+    'Email': 'Email', 'Save Profile': 'Simpan Profil', 'Are you sure?': 'Yakin?', 'Confirm': 'Konfirmasi', 'Cancel': 'Batal',
+    'Delete entry?': 'Hapus entri?', 'Delete': 'Hapus', 'Open details': 'Buka detail', 'Pin to top': 'Sematkan ke atas',
+    'Unpin': 'Lepas sematan', 'Edit': 'Edit', 'Unarchive': 'Batal arsip', 'Archive': 'Arsipkan',
+    '"{title}" and all of its history will be permanently removed.': '"{title}" dan seluruh riwayatnya akan dihapus permanen.',
+    'Primary mobile navigation': 'Navigasi utama', 'User profile': 'Profil pengguna', 'cover': 'sampul',
+    'Checkpoint not found': 'Checkpoint tidak ditemukan', 'Timestamp not found': 'Timestamp tidak ditemukan',
+    'Increment': 'Tambah', 'Increase': 'Tambah', 'Decrease': 'Kurangi', 'Current': 'Nilai',
+    'Search entries': 'Cari entri', 'Profile and settings': 'Profil dan pengaturan', 'Summary statistics': 'Ringkasan statistik',
+    'Pick a date': 'Pilih tanggal',
+    'Title is required': 'Judul wajib diisi', 'Checkpoint updated': 'Checkpoint diperbarui', 'Checkpoint created': 'Checkpoint dibuat',
+    'Activity name is required': 'Nama aktivitas wajib diisi', 'Timestamp updated': 'Timestamp diperbarui', 'Timestamp created': 'Timestamp dibuat',
+    'Could not process image': 'Gagal memproses gambar', 'Could not read image': 'Gagal membaca gambar',
+    'Already marked done today': 'Sudah ditandai selesai hari ini', 'Done today': 'Selesai hari ini',
+    'Recently updated': 'Terakhir diperbarui', 'Name (A–Z)': 'Nama (A–Z)', 'Pinned first': 'Disematkan dulu', 'Sorted': 'Diurutkan',
+    'you@example.com': 'nama@contoh.com',
+    'Update removed': 'Pembaruan dihapus', 'At least one occurrence is required': 'Minimal satu kejadian diperlukan',
+    'Occurrence removed': 'Kejadian dihapus', 'Occurrence added': 'Kejadian ditambahkan', 'Entry archived': 'Entri diarsipkan',
+    'Entry restored': 'Entri dipulihkan', 'Pinned to top': 'Disematkan ke atas', 'Unpinned': 'Sematan dilepas',
+    'Entry deleted': 'Entri dihapus', 'Preference updated': 'Preferensi diperbarui', 'Name is required': 'Nama wajib diisi',
+    'Profile updated': 'Profil diperbarui', 'Lastmark installed': 'Lastmark terpasang',
+    'Use browser menu → Install app': 'Gunakan menu browser → Instal aplikasi', 'Language updated': 'Bahasa diperbarui',
+    'Welcome to Lastmark': 'Selamat Datang di Lastmark',
+    'Track where you left off and when things last happened — books, series, habits, chores, all in one place.': 'Catat posisi terakhir dan kapan terakhir suatu hal terjadi — buku, series, kebiasaan, tugas rumah, semua di satu tempat.',
+    'Save your place in anything you are working through. Tap +1 to move forward and keep a history of every step.': 'Simpan posisi kamu di apa pun yang sedang dikerjakan. Tap +1 untuk maju dan simpan riwayat tiap langkah.',
+    'Remember the last time you did something. Tap Done Today to log it, and set a repeat interval to see when it is next due.': 'Ingat kapan terakhir kamu melakukan sesuatu. Tap Selesai Hari Ini untuk mencatatnya, dan atur interval pengulangan untuk melihat kapan jatuh tempo berikutnya.',
+    'Private & offline': 'Privat & offline',
+    'Everything stays on this device. No account needed, no internet required.': 'Semua tersimpan di perangkat ini. Tanpa akun dan tanpa internet.',
+    'Skip': 'Lewati', 'Get Started': 'Mulai', 'Next': 'Lanjut',
+  };
 
   const pad = (n) => String(n).padStart(2, '0');
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,8 +126,8 @@
   const parseLocalDate = (str) => { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); };
 
   const DEFAULT_SETTINGS = {
-    theme: 'light', reminders: true, reminderTime: '09:00', dateFormat: 'MMM D, YYYY', timeFormat: '12h',
-    firstDay: 'Monday', dashboardView: 'Mixed', name: '', email: '', backupLast: null, onboarded: false,
+    theme: 'light', lang: 'id', dateFormat: 'MMM D, YYYY', timeFormat: '12h',
+    firstDay: 'Monday', dashboardView: 'Mixed', name: '', email: '', onboarded: false,
   };
 
   LM.ui = {
@@ -59,28 +161,48 @@
   }
 
   const state = load();
+  const isID = () => state.settings.lang === 'id';
+  const T = (s) => (isID() ? ID[s] || s : s);
+  LM.t = T;
+
+  function applyLang() {
+    const id = isID();
+    MONTHS.splice(0, MONTHS.length, ...(id ? ID_MONTHS : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']));
+    MONTHS_SHORT.splice(0, MONTHS_SHORT.length, ...(id ? ID_MONTHS_SHORT : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']));
+    WEEKDAYS.splice(0, WEEKDAYS.length, ...(id ? ID_WEEKDAYS : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']));
+    document.documentElement.lang = id ? 'id' : 'en';
+  }
+  function setLang(l) { state.settings.lang = l === 'en' ? 'en' : 'id'; save(); applyLang(); }
+  LM.setLang = setLang;
+  applyLang();
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { LM.toast('Storage full — could not save'); }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { LM.toast(T('Storage full — could not save')); }
   }
   LM.save = save;
   LM.entries = () => state.entries;
   LM.entry = (id) => state.entries.find((e) => e.id === id);
 
   /* ---------- formatting ---------- */
-  const MONTH_INDEX = (d) => d.getMonth();
   function fmtDate(d, style) {
     d = new Date(d);
     const s = style || state.settings.dateFormat;
+    if (isID()) {
+      if (s === 'YYYY-MM-DD') return dateInputVal(d);
+      return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+    }
     if (s === 'D MMM YYYY') return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
     if (s === 'YYYY-MM-DD') return dateInputVal(d);
     return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
   }
-  const fmtLong = (d) => { d = new Date(d); return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+  const fmtLong = (d) => {
+    d = new Date(d);
+    return isID() ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  };
   const fmtMonthYear = (d) => { d = new Date(d); return `${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`; };
   function fmtDayMonth(d) {
     d = new Date(d);
-    const base = `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+    const base = isID() ? `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}` : `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
     return d.getFullYear() === new Date().getFullYear() ? base : `${base}, ${d.getFullYear()}`;
   }
   function fmtTime(d) {
@@ -94,50 +216,50 @@
   function fmtRel(d, now) {
     now = now || new Date(); d = new Date(d);
     const ms = now - d;
-    if (ms < 60000) return 'Just now';
+    if (ms < 60000) return T('Just now');
     const mins = Math.floor(ms / 60000);
-    if (mins < 60) return `${mins} min ago`;
+    if (mins < 60) return `${mins} ${T('min ago')}`;
     const hrs = Math.floor(ms / HMS);
-    if (sameDay(d, now)) return hrs === 1 ? '1 hour ago' : `${hrs} hours ago`;
+    if (sameDay(d, now)) return `${hrs} ${T(hrs === 1 ? 'hour ago' : 'hours ago')}`;
     const dd = dayDiff(now, d);
-    if (dd === 1) return 'Yesterday';
-    if (dd < 0) return 'Today';
-    return `${dd} days ago`;
+    if (dd === 1) return T('Yesterday');
+    if (dd < 0) return T('Today');
+    return `${dd} ${T('days ago')}`;
   }
   function fmtAgo(d, now) {
     now = now || new Date(); d = new Date(d);
     const dd = dayDiff(now, d);
-    if (dd <= 0) return 'Today';
-    if (dd === 1) return 'Yesterday';
-    return `${dd} days ago`;
+    if (dd <= 0) return T('Today');
+    if (dd === 1) return T('Yesterday');
+    return `${dd} ${T('days ago')}`;
   }
   function fmtFeed(d, now) {
     now = now || new Date(); d = new Date(d);
     if (sameDay(d, now)) {
       const ms = now - d;
-      if (ms < 60000) return 'now';
-      if (ms < HMS) return `${Math.floor(ms / 60000)}m ago`;
-      return `${Math.floor(ms / HMS)}h ago`;
+      if (ms < 60000) return T('now');
+      if (ms < HMS) return `${Math.floor(ms / 60000)}${T('m ago')}`;
+      return `${Math.floor(ms / HMS)}${T('h ago')}`;
     }
     const dd = dayDiff(now, d);
-    if (dd === 1) return 'Yesterday';
-    if (d.getFullYear() === now.getFullYear()) return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
-    return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    if (dd === 1) return T('Yesterday');
+    if (d.getFullYear() === now.getFullYear()) return `${isID() ? d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()] : MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate()}`;
+    return `${isID() ? d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()] : MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate()}, ${d.getFullYear()}`;
   }
   function fmtGroupHeader(d, now) {
     now = now || new Date(); d = new Date(d);
-    const base = `${MONTHS[d.getMonth()].toUpperCase()} ${d.getDate()}`;
+    const base = isID() ? `${d.getDate()} ${MONTHS[d.getMonth()].toUpperCase()}` : `${MONTHS[d.getMonth()].toUpperCase()} ${d.getDate()}`;
     const dd = dayDiff(now, d);
-    if (dd === 0) return `TODAY — ${base}`;
-    if (dd === 1) return `YESTERDAY — ${base}`;
+    if (dd === 0) return `${T('TODAY')} — ${base}`;
+    if (dd === 1) return `${T('YESTERDAY')} — ${base}`;
     if (d.getFullYear() === now.getFullYear()) return base;
     return `${base}, ${d.getFullYear()}`;
   }
   function greeting(now) {
     const h = (now || new Date()).getHours();
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return T('Good morning');
+    if (h < 18) return T('Good afternoon');
+    return T('Good evening');
   }
   LM.fmt = { date: fmtDate, long: fmtLong, monthYear: fmtMonthYear, dayMonth: fmtDayMonth, time: fmtTime, rel: fmtRel, ago: fmtAgo, feed: fmtFeed, group: fmtGroupHeader, dateInput: dateInputVal, timeInput: timeInputVal, greeting };
   LM.util = { pad, esc, clone, uid, iso, startOfDay, addDays, sameDay, dayDiff, parseLocalDate, MONTHS, MONTHS_SHORT, WEEKDAYS };
@@ -173,24 +295,22 @@
   LM.icon = icon;
 
   function progressLabel(e) {
-    if (e.compound) return `Season ${e.season}, Episode ${e.episode}`;
-    return `${e.unit} ${e.value}`;
+    if (e.compound) return `${T('Season')} ${e.season}, ${T('Episode')} ${e.episode}`;
+    return `${T(e.unit)} ${e.value}`;
   }
   function progressShort(e) {
     if (e.compound) return `S${e.season}, Ep ${e.episode}`;
-    return `${e.unit} ${e.value}`;
+    return `${T(e.unit)} ${e.value}`;
   }
   const sortHistory = (e) => e.history.slice().sort((a, b) => new Date(b.at) - new Date(a.at));
   const sortOcc = (e) => e.occurrences.slice().sort((a, b) => new Date(b.at) - new Date(a.at));
   const lastAt = (e) => { const o = sortOcc(e)[0]; return o ? o.at : e.createdAt; };
-  const repeatLabel = (days) => (days === 7 ? 'Weekly' : days === 30 ? 'Monthly' : days ? `Every ${days} days` : 'None');
-  const repeatShort = (days) => (days === 7 ? '7 days' : days === 30 ? '30 days' : days ? `${days} days` : 'None');
+  const repeatShort = (days) => (days === 7 ? `7 ${T('days')}` : days === 30 ? `30 ${T('days')}` : days ? `${days} ${T('days')}` : T('None'));
   LM.progressLabel = progressLabel;
   LM.progressShort = progressShort;
   LM.sortHistory = sortHistory;
   LM.sortOcc = sortOcc;
   LM.lastAt = lastAt;
-  LM.repeatLabel = repeatLabel;
   LM.repeatShort = repeatShort;
 
   function addHistory(e, item) {
@@ -247,10 +367,10 @@
   function autoIcon(title) {
     const t = title.toLowerCase();
     const rules = [
-      [/coffee|tea|drink|brew/, 'coffee'], [/bed|sheet|linen|laundry|pillow/, 'bed'], [/plant|water|garden|flower/, 'potted_plant'],
-      [/motor|bike|vehicle|car|oil|tire/, 'two_wheeler'], [/air|condition|ac\b/, 'ac_unit'], [/clean|vacuum|sweep|mop|dish|dust/, 'cleaning_services'],
-      [/hair|cut|trim|groom|shave/, 'content_cut'], [/medicin|pill|vitamin|health/, 'medication'], [/bill|pay|finance|tax|rent/, 'receipt_long'],
-      [/workout|gym|run|exercise|stretch/, 'fitness_center'], [/shower|bath|wash/, 'shower'], [/book|read|study/, 'menu_book'], [/pet|cat|dog|feed/, 'pets'],
+      [/coffee|tea|drink|brew|kopi|teh|minum/, 'coffee'], [/bed|sheet|linen|laundry|pillow|sprei|cuci|jemur/, 'bed'], [/plant|water|garden|flower|tanaman|siram|bunga/, 'potted_plant'],
+      [/motor|bike|vehicle|car|oil|tire|mobil|servis|oli|ban/, 'two_wheeler'], [/air|condition|ac\b/, 'ac_unit'], [/clean|vacuum|sweep|mop|dish|dust|bersih|sapu|pel|debu/, 'cleaning_services'],
+      [/hair|cut|trim|groom|shave|rambut|cukur/, 'content_cut'], [/medicin|pill|vitamin|health|obat|sehat/, 'medication'], [/bill|pay|finance|tax|rent|tagihan|bayar|pajak|kos/, 'receipt_long'],
+      [/workout|gym|run|exercise|stretch|olahraga|gym|lari|senam/, 'fitness_center'], [/shower|bath|wash|mandi|keramas/, 'shower'], [/book|read|study|baca|buku|belajar/, 'menu_book'], [/pet|cat|dog|feed|kucing|anjing|kandang/, 'pets'],
     ];
     for (const [re, name] of rules) if (re.test(t)) return name;
     return 'schedule';
@@ -264,12 +384,12 @@
       if (onlyActive && e.archived) return;
       if (e.type === 'checkpoint') {
         e.history.forEach((h) => {
-          const label = e.compound ? `Season ${h.season != null ? h.season : e.season}, Episode ${h.episode != null ? h.episode : e.episode}` : `${e.unit} ${h.value}`;
+          const label = e.compound ? `${T('Season')} ${h.season != null ? h.season : e.season}, ${T('Episode')} ${h.episode != null ? h.episode : e.episode}` : `${T(e.unit)} ${h.value}`;
           out.push({ kind: 'checkpoint', at: h.at, entry: e, title: `${e.title} → ${label}`, note: h.note || '' });
         });
       } else {
         e.occurrences.forEach((o) => {
-          out.push({ kind: 'timestamp', at: o.at, entry: e, title: `${e.title} → Completed`, note: o.note || '' });
+          out.push({ kind: 'timestamp', at: o.at, entry: e, title: `${e.title} → ${T('Completed')}`, note: o.note || '' });
         });
       }
     });
@@ -288,6 +408,4 @@
   function entryTime(e) { return new Date(e.type === 'checkpoint' ? e.updatedAt : lastAt(e)).getTime(); }
   LM.sortEntries = sortEntries;
   LM.entryTime = entryTime;
-
-  LM.resetAll = () => { const s = fresh(); state.settings = s.settings; state.entries = s.entries; save(); };
 })();
