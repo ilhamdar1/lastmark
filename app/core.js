@@ -61,7 +61,7 @@
   const state = load();
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { LM.toast('Storage full â€” could not save'); }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { LM.toast('Storage full — could not save'); }
   }
   LM.save = save;
   LM.entries = () => state.entries;
@@ -128,8 +128,8 @@
     now = now || new Date(); d = new Date(d);
     const base = `${MONTHS[d.getMonth()].toUpperCase()} ${d.getDate()}`;
     const dd = dayDiff(now, d);
-    if (dd === 0) return `TODAY â€” ${base}`;
-    if (dd === 1) return `YESTERDAY â€” ${base}`;
+    if (dd === 0) return `TODAY — ${base}`;
+    if (dd === 1) return `YESTERDAY — ${base}`;
     if (d.getFullYear() === now.getFullYear()) return base;
     return `${base}, ${d.getFullYear()}`;
   }
@@ -265,11 +265,11 @@
       if (e.type === 'checkpoint') {
         e.history.forEach((h) => {
           const label = e.compound ? `Season ${h.season != null ? h.season : e.season}, Episode ${h.episode != null ? h.episode : e.episode}` : `${e.unit} ${h.value}`;
-          out.push({ kind: 'checkpoint', at: h.at, entry: e, title: `${e.title} â†’ ${label}`, note: h.note || '' });
+          out.push({ kind: 'checkpoint', at: h.at, entry: e, title: `${e.title} → ${label}`, note: h.note || '' });
         });
       } else {
         e.occurrences.forEach((o) => {
-          out.push({ kind: 'timestamp', at: o.at, entry: e, title: `${e.title} â†’ Completed`, note: o.note || '' });
+          out.push({ kind: 'timestamp', at: o.at, entry: e, title: `${e.title} → Completed`, note: o.note || '' });
         });
       }
     });
