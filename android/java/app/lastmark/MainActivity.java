@@ -138,8 +138,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void scheduleReminders(final String json) {
+            runOnUiThread(() -> ReminderScheduler.sync(MainActivity.this, json));
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
             runOnUiThread(() -> {
-                ReminderScheduler.sync(MainActivity.this, json);
                 if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1002);
                 }

@@ -405,10 +405,12 @@
       if (!title) { LM.toast(t('Reminder title is required')); if (titleEl) titleEl.focus(); return; }
       const dateStr = dateEl ? dateEl.value : '';
       const at = dateStr ? LM.util.parseLocalDate(dateStr) : new Date(NaN);
-      const parts = String((timeEl && timeEl.value) || '').split(':').map(Number);
-      if (!isNaN(at.getTime())) at.setHours(Number.isFinite(parts[0]) ? parts[0] : 9, Number.isFinite(parts[1]) ? parts[1] : 0, 0, 0);
+      const timeStr = (timeEl && timeEl.value) || '';
+      const parts = /^\d{2}:\d{2}$/.test(timeStr) ? timeStr.split(':').map(Number) : null;
+      if (!isNaN(at.getTime())) at.setHours(parts ? parts[0] : 9, parts ? parts[1] : 0, 0, 0);
       if (isNaN(at.getTime()) || at.getTime() <= Date.now()) { LM.toast(t('Pick a future date and time')); return; }
-      if (!window.AndroidBridge && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (err) { /* unsupported */ } }
+      if (window.AndroidBridge && window.AndroidBridge.requestNotificationPermission) window.AndroidBridge.requestNotificationPermission();
+      else if (window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (err) { /* unsupported */ } }
       LM.addReminder(title, at);
       LM.ui.sheet = null; rerender(); LM.toast(t('Reminder set'));
     },
