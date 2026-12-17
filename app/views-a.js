@@ -118,7 +118,7 @@
     <header class="sticky top-0 z-20 bg-light-background dark:bg-dark-background border-b border-light-border dark:border-dark-border px-page-margin pt-4 pb-3">
       <div class="flex items-center justify-between gap-gutter-sm mb-2">
         <a href="#home" class="flex items-center gap-2">
-          <img src="assets/logo-light.svg" alt="" class="lm-logo-light w-11 h-11"><img src="assets/logo-dark.svg" alt="" class="lm-logo-dark w-11 h-11">
+          <img src="assets/logo-light.svg" alt="" class="lm-logo-light w-9 h-9"><img src="assets/logo-dark.svg" alt="" class="lm-logo-dark w-9 h-9">
           <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Lastmark</span>
         </a>
         <div class="flex items-center gap-gutter-sm">
