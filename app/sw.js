@@ -1,4 +1,4 @@
-const CACHE = 'lastmark-v19';
+const CACHE = 'lastmark-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -56,8 +56,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html'))

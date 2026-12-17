@@ -162,6 +162,7 @@
       data.reminders = Array.isArray(data.reminders) ? data.reminders.filter((r) => r && r.id && r.at) : [];
       return data;
     } catch (err) {
+      try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '.corrupt', raw); } catch (e) {}
       return fresh();
     }
   }

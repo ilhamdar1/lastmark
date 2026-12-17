@@ -39,7 +39,9 @@
     const segs = path.split('/').filter(Boolean);
     let name = segs[0] || 'home';
     if (ALIASES[name]) name = ALIASES[name];
-    return { name, id: segs[1] ? decodeURIComponent(segs[1]) : null, params };
+    let id = null;
+    try { id = segs[1] ? decodeURIComponent(segs[1]) : null; } catch (err) { id = segs[1] || null; }
+    return { name, id, params };
   }
 
   function viewFor(r) {
@@ -104,7 +106,7 @@
     const lbl = 'font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted';
     return sheet(t('New Reminder'), `<label class="flex flex-col gap-1"><span class="${lbl}">${t('Reminder title')}</span><input id="rem-title" type="text" placeholder="${esc(t('e.g., Call mom, Pay rent'))}" class="${inp}"></label>
       <div class="grid grid-cols-2 gap-gutter-sm">
-        <label class="flex flex-col gap-1"><span class="${lbl}">${t('Date')}</span><input id="rem-date" type="date" value="${LM.fmt.dateInput(now)}" min="${LM.fmt.dateInput(now)}" class="${inp}"></label>
+        <label class="flex flex-col gap-1"><span class="${lbl}">${t('Date')}</span><input id="rem-date" type="date" value="${LM.fmt.dateInput(def)}" min="${LM.fmt.dateInput(now)}" class="${inp}"></label>
         <label class="flex flex-col gap-1"><span class="${lbl}">${t('Time')}</span><input id="rem-time" type="time" value="${LM.fmt.timeInput(def)}" class="${inp}"></label>
       </div>
       <button type="button" data-act="reminder-save" class="w-full min-h-[48px] px-gutter-lg py-3 rounded-card-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">${t('Save Reminder')}</button>`);
@@ -264,8 +266,9 @@
       replaceRoute('#timestamp/' + encodeURIComponent(entry.id));
     } else {
       let at = LM.util.parseLocalDate(d.date || LM.fmt.dateInput(new Date()));
-      const parts = String(d.time || '').split(':').map(Number);
-      at.setHours(Number.isFinite(parts[0]) ? parts[0] : 12, Number.isFinite(parts[1]) ? parts[1] : 0, 0, 0);
+      const timeStr = String(d.time || '');
+      const parts = /^\d{2}:\d{2}$/.test(timeStr) ? timeStr.split(':').map(Number) : null;
+      at.setHours(parts ? parts[0] : 12, parts ? parts[1] : 0, 0, 0);
       const now = new Date();
       if (at > now) at = now;
       const entry = {
@@ -387,8 +390,9 @@
       const dateStr = dateEl ? dateEl.value : '';
       if (!dateStr) { LM.toast(t('Pick a date')); return; }
       const at = LM.util.parseLocalDate(dateStr);
-      const parts = String(timeEl && timeEl.value || '').split(':').map(Number);
-      at.setHours(Number.isFinite(parts[0]) ? parts[0] : 12, Number.isFinite(parts[1]) ? parts[1] : 0, 0, 0);
+      const timeStr = String((timeEl && timeEl.value) || '');
+      const parts = /^\d{2}:\d{2}$/.test(timeStr) ? timeStr.split(':').map(Number) : null;
+      at.setHours(parts ? parts[0] : 12, parts ? parts[1] : 0, 0, 0);
       const now = new Date();
       if (at > now) at.setTime(now.getTime());
       LM.addOccurrence(e, at, noteEl ? noteEl.value : '');
