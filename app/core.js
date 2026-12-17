@@ -109,6 +109,11 @@
     'Private & offline': 'Privat & offline',
     'Everything stays on this device. No account needed, no internet required.': 'Semua tersimpan di perangkat ini. Tanpa akun dan tanpa internet.',
     'Skip': 'Lewati', 'Get Started': 'Mulai', 'Next': 'Lanjut',
+    'Remind Me': 'Ingatkan Aku', 'No reminders yet.': 'Belum ada pengingat.', 'Delete reminder': 'Hapus pengingat',
+    'New Reminder': 'Pengingat Baru', 'Reminder title': 'Judul Pengingat', 'e.g., Call mom, Pay rent': 'mis. Telepon ibu, Bayar kos',
+    'Save Reminder': 'Simpan Pengingat', 'Reminder title is required': 'Judul pengingat wajib diisi',
+    'Pick a future date and time': 'Pilih tanggal dan waktu yang akan datang', 'Reminder set': 'Pengingat diatur',
+    'Reminder removed': 'Pengingat dihapus', 'Reminder': 'Pengingat',
   };
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -138,7 +143,7 @@
   LM.settings = () => state.settings;
 
   function fresh() {
-    return { settings: clone(DEFAULT_SETTINGS), entries: [] };
+    return { settings: clone(DEFAULT_SETTINGS), entries: [], reminders: [] };
   }
 
   function load() {
@@ -154,6 +159,7 @@
         if (e.type === 'checkpoint') { e.history = Array.isArray(e.history) ? e.history : []; e.tags = e.tags || []; }
         if (e.type === 'timestamp') { e.occurrences = Array.isArray(e.occurrences) ? e.occurrences.sort((a, b) => new Date(b.at) - new Date(a.at)) : []; e.tags = e.tags || []; }
       });
+      data.reminders = Array.isArray(data.reminders) ? data.reminders.filter((r) => r && r.id && r.at) : [];
       return data;
     } catch (err) {
       return fresh();
@@ -376,6 +382,52 @@
     return 'schedule';
   }
   LM.autoIcon = autoIcon;
+
+  /* ---------- reminders ---------- */
+  const reminderAt = (r) => new Date(r.at).getTime();
+  const webTimers = {};
+  function webNotify(r) {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then((reg) => reg.showNotification(r.title, { body: 'Lastmark', tag: r.id })).catch(() => {});
+      else new Notification(r.title, { body: 'Lastmark', tag: r.id });
+    } catch (e) {}
+  }
+  function syncWebReminders(payload) {
+    const now = Date.now();
+    const ids = payload.map((r) => r.id);
+    Object.keys(webTimers).forEach((id) => { if (!ids.includes(id)) { clearTimeout(webTimers[id]); delete webTimers[id]; } });
+    payload.forEach((r) => {
+      if (webTimers[r.id]) return;
+      const delay = r.at - now;
+      // shortcut: browser timers cap at ~24.8 days and only fire while the page is open; the APK schedules natively
+      if (delay > 2147483647) return;
+      webTimers[r.id] = setTimeout(() => { delete webTimers[r.id]; if (window.Notification && Notification.permission === 'granted') webNotify(r); }, Math.max(0, delay));
+    });
+  }
+  function syncReminders() {
+    const now = Date.now();
+    const before = state.reminders.length;
+    state.reminders = state.reminders.filter((r) => reminderAt(r) > now - DAY);
+    if (state.reminders.length !== before) save();
+    const payload = state.reminders.filter((r) => reminderAt(r) > now).map((r) => ({ id: r.id, title: r.title, at: reminderAt(r) }));
+    if (window.AndroidBridge && window.AndroidBridge.scheduleReminders) {
+      try { window.AndroidBridge.scheduleReminders(JSON.stringify(payload)); } catch (e) {}
+    } else syncWebReminders(payload);
+  }
+  function addReminder(title, at) {
+    state.reminders.push({ id: uid('rm'), title, at: iso(at) });
+    save();
+    syncReminders();
+  }
+  function removeReminder(id) {
+    state.reminders = state.reminders.filter((r) => r.id !== id);
+    save();
+    syncReminders();
+  }
+  LM.reminders = () => state.reminders.slice().sort((a, b) => reminderAt(a) - reminderAt(b));
+  LM.syncReminders = syncReminders;
+  LM.addReminder = addReminder;
+  LM.removeReminder = removeReminder;
 
   /* ---------- derived views ---------- */
   function events(onlyActive) {

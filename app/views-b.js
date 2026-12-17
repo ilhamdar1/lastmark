@@ -232,6 +232,7 @@
   /* ---------------- Settings ---------------- */
   V.settings = () => {
     const s = LM.settings();
+    const reminders = LM.reminders();
     const archived = LM.entries().filter((e) => e.archived);
     const tbtn = (mode, name, label) => {
       const on = s.theme === mode;
@@ -287,6 +288,24 @@
           ${tbtn('dark', 'dark_mode', t('Dark'))}
           ${tbtn('system', 'smartphone', t('System'))}
         </div>
+      </section>
+      <section aria-labelledby="sec-reminders" class="flex flex-col gap-gutter-xs">
+        ${sectionTitle('sec-reminders', t('Remind Me'))}
+        ${card(
+          (reminders.length
+            ? reminders.map((r) => `<div class="min-h-[52px] px-gutter-md py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${ic('notifications', 'text-[20px] text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0')}
+                  <div class="min-w-0">
+                    <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">${esc(r.title)}</p>
+                    <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">${esc(LM.fmt.long(r.at))} · ${esc(LM.fmt.time(r.at))}</p>
+                  </div>
+                </div>
+                <button type="button" data-act="reminder-del" data-id="${esc(r.id)}" aria-label="${esc(t('Delete reminder'))}" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted">${ic('delete', 'text-[20px]')}</button>
+              </div>`).join('')
+            : `<p class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">${t('No reminders yet.')}</p>`) +
+          dataRow('reminder-new', 'add_alert', t('New Reminder'))
+        )}
       </section>
       <section aria-labelledby="sec-preferences" class="flex flex-col gap-gutter-xs">
         ${sectionTitle('sec-preferences', t('Preferences'))}

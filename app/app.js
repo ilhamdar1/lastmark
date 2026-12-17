@@ -96,6 +96,19 @@
       <textarea id="occ-note" rows="2" placeholder="${esc(t('Note (optional)'))}" class="w-full px-gutter-md py-2.5 rounded-md bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border text-body-sm text-light-on-surface dark:text-dark-on-surface"></textarea>
       <button type="button" data-act="occ-save" data-id="${esc(e.id)}" class="w-full min-h-[48px] px-gutter-lg py-3 rounded-card-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">${t('Add Occurrence')}</button>`);
   }
+  function reminderSheet() {
+    const now = new Date();
+    const def = new Date(now.getTime());
+    def.setHours(now.getHours() + 1, 0, 0, 0);
+    const inp = 'min-h-[44px] px-3 py-2 rounded-md bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums w-full';
+    const lbl = 'font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted';
+    return sheet(t('New Reminder'), `<label class="flex flex-col gap-1"><span class="${lbl}">${t('Reminder title')}</span><input id="rem-title" type="text" placeholder="${esc(t('e.g., Call mom, Pay rent'))}" class="${inp}"></label>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <label class="flex flex-col gap-1"><span class="${lbl}">${t('Date')}</span><input id="rem-date" type="date" value="${LM.fmt.dateInput(now)}" min="${LM.fmt.dateInput(now)}" class="${inp}"></label>
+        <label class="flex flex-col gap-1"><span class="${lbl}">${t('Time')}</span><input id="rem-time" type="time" value="${LM.fmt.timeInput(def)}" class="${inp}"></label>
+      </div>
+      <button type="button" data-act="reminder-save" class="w-full min-h-[48px] px-gutter-lg py-3 rounded-card-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">${t('Save Reminder')}</button>`);
+  }
   function monthSheet() {
     const keys = [];
     LM.events(false).forEach((ev) => {
@@ -140,6 +153,7 @@
       case 'hist': return histSheet(s);
       case 'occ': return occSheet(s);
       case 'add-occ': return addOccSheet(s);
+      case 'add-reminder': return reminderSheet();
       case 'month': return monthSheet();
       case 'pref': return prefSheet(s);
       case 'profile': return profileSheet();
@@ -381,6 +395,23 @@
       LM.ui.sheet = null; rerender(); LM.toast(t('Occurrence added'));
     },
 
+    'reminder-new'() { LM.ui.sheet = { type: 'add-reminder' }; renderOverlay(); },
+    'reminder-del'(el) { LM.removeReminder(el.dataset.id); rerender(); LM.toast(t('Reminder removed')); },
+    'reminder-save'() {
+      const titleEl = document.getElementById('rem-title');
+      const dateEl = document.getElementById('rem-date');
+      const timeEl = document.getElementById('rem-time');
+      const title = titleEl ? titleEl.value.trim() : '';
+      if (!title) { LM.toast(t('Reminder title is required')); if (titleEl) titleEl.focus(); return; }
+      const dateStr = dateEl ? dateEl.value : '';
+      const at = dateStr ? LM.util.parseLocalDate(dateStr) : new Date(NaN);
+      const parts = String((timeEl && timeEl.value) || '').split(':').map(Number);
+      if (!isNaN(at.getTime())) at.setHours(Number.isFinite(parts[0]) ? parts[0] : 9, Number.isFinite(parts[1]) ? parts[1] : 0, 0, 0);
+      if (isNaN(at.getTime()) || at.getTime() <= Date.now()) { LM.toast(t('Pick a future date and time')); return; }
+      if (!window.AndroidBridge && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (err) { /* unsupported */ } }
+      LM.addReminder(title, at);
+      LM.ui.sheet = null; rerender(); LM.toast(t('Reminder set'));
+    },
     step(el) {
       const delta = Number(el.dataset.delta) || 0;
       if (current.name === 'checkpoint') {
@@ -632,6 +663,7 @@
     });
   }
 
+  LM.syncReminders();
   onRoute();
   startIntroIfNeeded();
 })();

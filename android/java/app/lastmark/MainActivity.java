@@ -1,8 +1,10 @@
 package app.lastmark;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -131,6 +133,16 @@ public class MainActivity extends Activity {
                     if (dark) flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; else flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                 }
                 getWindow().getDecorView().setSystemUiVisibility(flags);
+            });
+        }
+
+        @JavascriptInterface
+        public void scheduleReminders(final String json) {
+            runOnUiThread(() -> {
+                ReminderScheduler.sync(MainActivity.this, json);
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1002);
+                }
             });
         }
 
