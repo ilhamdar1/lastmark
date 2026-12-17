@@ -118,7 +118,7 @@
     <header class="sticky top-0 z-20 bg-light-background dark:bg-dark-background border-b border-light-border dark:border-dark-border px-page-margin pt-4 pb-3">
       <div class="flex items-center justify-between gap-gutter-sm mb-2">
         <a href="#home" class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-sm bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary">${ic('bookmark_check', 'text-[18px]', true)}</div>
+          <img src="assets/logo-light.svg" alt="" class="lm-logo-light w-8 h-8"><img src="assets/logo-dark.svg" alt="" class="lm-logo-dark w-8 h-8">
           <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Lastmark</span>
         </a>
         <div class="flex items-center gap-gutter-sm">

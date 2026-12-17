@@ -581,7 +581,7 @@
     intro.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(t('Welcome to Lastmark'))}" class="w-full max-w-[430px] h-full flex flex-col px-page-margin" style="padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))">
       <div class="flex items-center justify-between h-10">
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-sm bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary">${ic('bookmark_check', 'text-[18px]', true)}</div>
+          <img src="assets/logo-light.svg" alt="" class="lm-logo-light w-8 h-8"><img src="assets/logo-dark.svg" alt="" class="lm-logo-dark w-8 h-8">
           <span class="font-title text-title-md">Lastmark</span>
         </div>
         ${last ? '' : `<button type="button" data-intro="skip" class="min-h-[40px] px-3 -mr-3 font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">${t('Skip')}</button>`}

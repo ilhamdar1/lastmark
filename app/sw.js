@@ -1,4 +1,4 @@
-﻿const CACHE = 'lastmark-v14';
+﻿const CACHE = 'lastmark-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,8 @@ const ASSETS = [
   './fonts/inter-700.woff2',
   './fonts/mono-500.woff2',
   './fonts/material-symbols.woff2',
+  './assets/logo-light.svg',
+  './assets/logo-dark.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',

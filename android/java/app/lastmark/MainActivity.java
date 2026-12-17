@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
                     else if (p.endsWith(".js")) mime = "application/javascript";
                     else if (p.endsWith(".css")) mime = "text/css";
                     else if (p.endsWith(".png")) mime = "image/png";
+                    else if (p.endsWith(".svg")) mime = "image/svg+xml";
                     else if (p.endsWith(".webp")) mime = "image/webp";
                     else if (p.endsWith(".woff2")) mime = "font/woff2";
                     else if (p.endsWith(".webmanifest")) mime = "application/manifest+json";
