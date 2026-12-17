@@ -1,4 +1,4 @@
-﻿const CACHE = 'lastmark-v15';
+const CACHE = 'lastmark-v16';
 const ASSETS = [
   './',
   './index.html',
