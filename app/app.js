@@ -25,6 +25,7 @@
   let navIdx = -1;
   let focusSearch = false;
   let deferredPrompt = null;
+  let pendingRestore = null;
 
   const parseTags = (str) => [...new Set(String(str || '').split(',').map((t) => t.trim()).filter(Boolean))];
   const iconOr = (x) => x.icon || (x.type === 'timestamp' ? LM.autoIcon(x.title) : 'bookmark');
@@ -141,6 +142,12 @@
       const e = LM.entry(s.id);
       if (!e) return '';
       title = t('Delete entry?'); msg = t('"{title}" and all of its history will be permanently removed.').replace('{title}', e.title); btn = t('Delete');
+    } else if (s.action === 'restore-backup') {
+      const v = pendingRestore && LM.validateBackup(pendingRestore);
+      if (!v || !v.ok) return '';
+      title = t('Restore this backup?');
+      msg = `${t('Restoring replaces all current data. Your current data is saved automatically first.')} ${v.data.entries.length} ${t('Entries')} · ${v.data.reminders.length} ${t('Reminders')}`;
+      btn = t('Restore'); danger = false;
     }
     return sheet(title, `<p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted -mt-1">${esc(msg)}</p>
       <div class="flex flex-col gap-2">
@@ -364,14 +371,9 @@
     'delete-hist'(el) {
       const e = LM.entry(el.dataset.id);
       if (!e) return;
-      e.history = e.history.filter((h) => h.id !== el.dataset.hid);
-      const latest = LM.sortHistory(e)[0];
-      if (latest) {
-        if (e.compound) { e.season = latest.season != null ? latest.season : e.season; e.episode = latest.episode != null ? latest.episode : e.episode; e.value = e.episode; }
-        else e.value = latest.value;
-        e.updatedAt = latest.at;
+      if (LM.deleteHistory(e, el.dataset.hid)) {
+        LM.ui.sheet = null; rerender(); LM.toast(t('Update removed'));
       }
-      LM.save(); LM.ui.sheet = null; rerender(); LM.toast(t('Update removed'));
     },
     'occ-sheet'(el) { LM.ui.sheet = { type: 'occ', id: el.dataset.id, oid: el.dataset.oid }; renderOverlay(); },
     'delete-occ'(el) {
@@ -518,15 +520,49 @@
       deferredPrompt.prompt();
       deferredPrompt.userChoice.finally(() => { deferredPrompt = null; LM.ui.canInstall = false; rerender(); });
     },
-    'confirm-ok'() {
+    'confirm-ok'(el) {
       const s = LM.ui.sheet;
-      if (!s || s.action !== 'delete-entry') return;
+      if (!s) return;
+      if (s.action === 'restore-backup') {
+        const obj = pendingRestore;
+        if (!obj) { LM.ui.sheet = null; rerender(); return; }
+        if (el) el.disabled = true;
+        LM.restoreBackup(obj).then((res) => {
+          pendingRestore = null;
+          LM.ui.sheet = null;
+          if (!res.ok) { rerender(); LM.toast(res.error || t('Could not read file')); return; }
+          rerender(); LM.toast(t('Backup restored'));
+        }).catch(() => { if (el) el.disabled = false; LM.toast(t('Backup failed')); });
+        return;
+      }
+      if (s.action !== 'delete-entry') return;
       const e = LM.entry(s.id);
       LM.deleteEntry(s.id);
       LM.ui.sheet = null;
       if (e && current.name === (e.type === 'checkpoint' ? 'checkpoint' : 'timestamp') && current.id === e.id) {
         replaceRoute('#entries');
       } else { rerender(); LM.toast(t('Entry deleted')); }
+    },
+    'export-backup'() {
+      try {
+        const data = LM.backup();
+        const name = `lastmark-backup-${data.createdAt.slice(0, 10)}.json`;
+        const text = JSON.stringify(data, null, 2);
+        if (window.AndroidBridge && window.AndroidBridge.saveFile) {
+          window.AndroidBridge.saveFile(name, 'application/json', text);
+        } else {
+          const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+          const a = document.createElement('a');
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        LM.toast(t('Backup downloaded'));
+      } catch (err) { LM.toast(t('Backup failed')); }
+    },
+    'restore-backup'() {
+      const inp = document.getElementById('backup-file');
+      if (inp) { inp.value = ''; inp.click(); }
     },
   };
 
@@ -565,6 +601,24 @@
       el.value = '';
       if (!file || !LM.draft) return;
       fileToCover(file, (dataUrl) => { if (LM.draft) { LM.draft.cover = dataUrl; rerender(); } });
+      return;
+    }
+    if (el.id === 'backup-file') {
+      const file = el.files && el.files[0];
+      el.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        let obj;
+        try { obj = JSON.parse(String(reader.result || '')); } catch (err) { LM.toast(t('Could not read file')); return; }
+        const v = LM.validateBackup(obj);
+        if (!v.ok) { LM.toast(v.error); return; }
+        pendingRestore = obj;
+        LM.ui.sheet = { type: 'confirm', action: 'restore-backup' };
+        renderOverlay();
+      };
+      reader.onerror = () => LM.toast(t('Could not read file'));
+      reader.readAsText(file);
       return;
     }
     if (el.dataset && el.dataset.f && LM.draft) {
@@ -669,7 +723,9 @@
     });
   }
 
-  LM.syncReminders();
-  onRoute();
-  startIntroIfNeeded();
+  LM.ready.then(() => {
+    LM.syncReminders();
+    onRoute();
+    startIntroIfNeeded();
+  });
 })();

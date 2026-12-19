@@ -21,7 +21,7 @@ Lastmark adalah aplikasi pencatat *checkpoint* dan *timestamp* yang simpel, priv
 - 📊 **Statistik ringkas** — Active Entries, Checkpoints, Activities di halaman utama.
 - 🕘 **History** — semua aktivitas tercatat dan bisa ditelusuri.
 - 🌙 **Dark mode** — palet gelap yang nyaman di mata, ikut status bar & navigation bar Android.
-- 📴 **100% offline** — data tersimpan lokal di perangkat (`localStorage`), tanpa akun dan tanpa server.
+- 📴 **100% offline** — data tersimpan lokal di perangkat (IndexedDB, otomatis migrasi dari `localStorage`), tanpa akun dan tanpa server. Backup & restore JSON ada di Pengaturan.
 - 🌐 **Bahasa Indonesia & English** — default Bahasa Indonesia, bisa diganti di Pengaturan.
 - 🚀 **Installable PWA + APK** — bisa dipasang lewat browser atau langsung pakai APK.
 

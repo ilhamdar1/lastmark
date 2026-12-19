@@ -90,9 +90,8 @@
     'Increment': 'Tambah', 'Increase': 'Tambah', 'Decrease': 'Kurangi', 'Current': 'Nilai',
     'Search entries': 'Cari entri', 'Profile and settings': 'Profil dan pengaturan', 'Summary statistics': 'Ringkasan statistik',
     'Pick a date': 'Pilih tanggal',
-    'Title is required': 'Judul wajib diisi', 'Checkpoint updated': 'Checkpoint diperbarui', 'Checkpoint created': 'Checkpoint dibuat',
-    'Activity name is required': 'Nama aktivitas wajib diisi', 'Timestamp updated': 'Timestamp diperbarui', 'Timestamp created': 'Timestamp dibuat',
-    'Could not process image': 'Gagal memproses gambar', 'Could not read image': 'Gagal membaca gambar',
+    'Could not read image': 'Gagal membaca gambar',
+    'Could not save changes': 'Gagal menyimpan perubahan',
     'Already marked done today': 'Sudah ditandai selesai hari ini', 'Done today': 'Selesai hari ini',
     'Recently updated': 'Terakhir diperbarui', 'Name (A–Z)': 'Nama (A–Z)', 'Pinned first': 'Disematkan dulu', 'Sorted': 'Diurutkan',
     'you@example.com': 'nama@contoh.com',
@@ -113,7 +112,13 @@
     'New Reminder': 'Pengingat Baru', 'Reminder title': 'Judul Pengingat', 'e.g., Call mom, Pay rent': 'mis. Telepon ibu, Bayar kos',
     'Save Reminder': 'Simpan Pengingat', 'Reminder title is required': 'Judul pengingat wajib diisi',
     'Pick a future date and time': 'Pilih tanggal dan waktu yang akan datang', 'Reminder set': 'Pengingat diatur',
-    'Reminder removed': 'Pengingat dihapus', 'Reminder': 'Pengingat',
+    'Reminder removed': 'Pengingat dihapus', 'Reminder': 'Pengingat', 'Reminders': 'Pengingat',
+    'Backup & Restore': 'Cadangkan & Pulihkan', 'Export backup': 'Ekspor cadangan', 'Restore from backup': 'Pulihkan dari cadangan',
+    'Backup downloaded': 'Cadangan diunduh', 'Backup failed': 'Gagal membuat cadangan',
+    'Not a Lastmark backup': 'Bukan cadangan Lastmark', 'Unsupported backup version': 'Versi cadangan tidak didukung',
+    'Backup is damaged': 'Cadangan rusak', 'Restore this backup?': 'Pulihkan cadangan ini?',
+    'Restoring replaces all current data. Your current data is saved automatically first.': 'Pemulihan mengganti semua data saat ini. Data saat ini disimpan otomatis dulu.',
+    'Backup restored': 'Cadangan dipulihkan', 'Could not read file': 'Gagal membaca file',
   };
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -143,7 +148,7 @@
   LM.settings = () => state.settings;
 
   function fresh() {
-    return { settings: clone(DEFAULT_SETTINGS), entries: [], reminders: [] };
+    return { settings: clone(DEFAULT_SETTINGS), entries: [], deletedEntries: [], reminders: [] };
   }
 
   function load() {
@@ -160,6 +165,7 @@
         if (e.type === 'timestamp') { e.occurrences = Array.isArray(e.occurrences) ? e.occurrences.sort((a, b) => new Date(b.at) - new Date(a.at)) : []; e.tags = e.tags || []; }
       });
       data.reminders = Array.isArray(data.reminders) ? data.reminders.filter((r) => r && r.id && r.at) : [];
+      data.deletedEntries = Array.isArray(data.deletedEntries) ? data.deletedEntries : [];
       return data;
     } catch (err) {
       try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '.corrupt', raw); } catch (e) {}
@@ -183,8 +189,32 @@
   LM.setLang = setLang;
   applyLang();
 
+  const PREFS = 'lastmark.prefs';
+  const store = window.LMStore;
+  let saveChain = Promise.resolve();
+  let storeReady = false;
+
+  function snapshot() {
+    const entries = state.entries.concat(state.deletedEntries);
+    const checkpointLogs = [], eventLogs = [];
+    entries.forEach((e) => {
+      if (e.type === 'checkpoint') (e.history || []).concat(e.deletedHistory || []).forEach((h) => checkpointLogs.push(Object.assign({ entryId: e.id }, h)));
+      else if (e.type === 'timestamp') (e.occurrences || []).concat(e.deletedOccurrences || []).forEach((o) => eventLogs.push(Object.assign({ entryId: e.id }, o)));
+    });
+    return { entries, checkpointLogs, eventLogs, reminders: state.reminders, settings: state.settings };
+  }
+
+  let saveFailed = false;
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { LM.toast(T('Storage full — could not save')); }
+    try { localStorage.setItem(PREFS, JSON.stringify({ theme: state.settings.theme, lang: state.settings.lang })); } catch (err) { /* ignore */ }
+    if (!storeReady) {
+      // IndexedDB unavailable or migration failed: keep old localStorage path so nothing is lost
+      try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; } catch (err) { saveFailed = true; LM.toast(T('Storage full — could not save')); }
+      return saveChain;
+    }
+    const snap = JSON.parse(JSON.stringify(snapshot()));
+    saveChain = saveChain.then(() => store.writeAll(snap)).then(() => { saveFailed = false; }, () => { saveFailed = true; LM.toast(T('Could not save changes')); });
+    return saveChain;
   }
   LM.save = save;
   LM.entries = () => state.entries;
@@ -359,14 +389,39 @@
 
   function removeOccurrence(e, occId) {
     if (e.occurrences.length <= 1) return false;
-    e.occurrences = e.occurrences.filter((o) => o.id !== occId);
+    const i = e.occurrences.findIndex((o) => o.id === occId);
+    if (i < 0) return false;
+    const [o] = e.occurrences.splice(i, 1);
+    o.deletedAt = new Date().toISOString();
+    (e.deletedOccurrences = e.deletedOccurrences || []).push(o);
     save();
     return true;
   }
   LM.removeOccurrence = removeOccurrence;
 
+  function deleteHistory(e, hid) {
+    const i = e.history.findIndex((h) => h.id === hid);
+    if (i < 0) return false;
+    const [h] = e.history.splice(i, 1);
+    h.deletedAt = new Date().toISOString();
+    (e.deletedHistory = e.deletedHistory || []).push(h);
+    const latest = sortHistory(e)[0];
+    if (latest) {
+      if (e.compound) { e.season = latest.season != null ? latest.season : e.season; e.episode = latest.episode != null ? latest.episode : e.episode; e.value = e.episode; }
+      else e.value = latest.value;
+      e.updatedAt = latest.at;
+    }
+    save();
+    return true;
+  }
+  LM.deleteHistory = deleteHistory;
+
   function deleteEntry(id) {
-    state.entries = state.entries.filter((e) => e.id !== id);
+    const i = state.entries.findIndex((e) => e.id === id);
+    if (i < 0) return;
+    const [entry] = state.entries.splice(i, 1);
+    entry.deletedAt = new Date().toISOString();
+    state.deletedEntries.push(entry);
     save();
   }
   LM.deleteEntry = deleteEntry;
@@ -461,4 +516,121 @@
   function entryTime(e) { return new Date(e.type === 'checkpoint' ? e.updatedAt : lastAt(e)).getTime(); }
   LM.sortEntries = sortEntries;
   LM.entryTime = entryTime;
+
+  /* ---------- IndexedDB load, one-time migration, backup/restore ---------- */
+  function cleanSettings(raw) {
+    const out = clone(DEFAULT_SETTINGS);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(out).forEach((k) => { if (typeof raw[k] === typeof out[k]) out[k] = raw[k]; });
+    if (!['light', 'dark', 'system'].includes(out.theme)) out.theme = DEFAULT_SETTINGS.theme;
+    if (!['id', 'en'].includes(out.lang)) out.lang = DEFAULT_SETTINGS.lang;
+    return out;
+  }
+
+  function fromDb(db) {
+    const entries = [], deletedEntries = [];
+    (Array.isArray(db.entries) ? db.entries : []).forEach((e) => {
+      if (!e || !e.id) return;
+      if (e.deletedAt) deletedEntries.push(e); else entries.push(e);
+    });
+    return {
+      settings: cleanSettings(db.settings),
+      entries, deletedEntries,
+      reminders: Array.isArray(db.reminders) ? db.reminders.filter((r) => r && r.id && r.at) : [],
+    };
+  }
+
+  function applyData(d) {
+    state.settings = d.settings; state.entries = d.entries;
+    state.deletedEntries = d.deletedEntries; state.reminders = d.reminders;
+  }
+
+  function initStore() {
+    if (!store || !store.available()) return Promise.resolve();
+    return store.readAll().then((db) => {
+      const migrated = !!(db.meta && db.meta.migratedFromLocalStorage);
+      if (migrated || db.entries.length || db.settings || db.reminders.length) {
+        applyData(fromDb(db));
+        storeReady = true;
+        return migrated ? null : store.setMeta('migratedFromLocalStorage', new Date().toISOString()).catch(() => {});
+      }
+      // one-time migration of localStorage data; old key is kept, never deleted
+      const snap = JSON.parse(JSON.stringify(snapshot()));
+      return store.writeAll(snap)
+        .then(() => store.readAll())
+        .then((check) => {
+          if (check.entries.length !== snap.entries.length) throw new Error('Migration verification failed');
+          return store.setMeta('migratedFromLocalStorage', new Date().toISOString());
+        })
+        .then(() => { storeReady = true; });
+    }).catch(() => { /* keep localStorage fallback; next launch retries migration */ });
+  }
+
+  const validAt = (at) => typeof at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(at) && !isNaN(Date.parse(at));
+  const validNum = (v) => typeof v === 'number' && isFinite(v);
+  const validId = (id) => typeof id === 'string' && id.length > 0 && id.length <= 100;
+  const validHist = (e, h) => !!h && validId(h.id) && validAt(h.at) && (e.compound ? validNum(h.episode) && validNum(h.season == null ? e.season : h.season) : validNum(h.value)) && (h.deletedAt == null || validAt(h.deletedAt));
+  const validOcc = (o) => !!o && validId(o.id) && validAt(o.at) && (o.deletedAt == null || validAt(o.deletedAt));
+  function validEntry(e) {
+    if (!e || typeof e !== 'object' || !validId(e.id) || typeof e.title !== 'string' || !e.title) return false;
+    if (e.deletedAt != null && !validAt(e.deletedAt)) return false;
+    if (e.type === 'checkpoint') {
+      if (e.compound ? !(validNum(e.season) && validNum(e.episode)) : !validNum(e.value)) return false;
+      if (!Array.isArray(e.history) || !e.history.every((h) => validHist(e, h))) return false;
+      if (e.deletedHistory != null && (!Array.isArray(e.deletedHistory) || !e.deletedHistory.every((h) => validHist(e, h)))) return false;
+      return true;
+    }
+    if (e.type === 'timestamp') {
+      if (!Array.isArray(e.occurrences) || !e.occurrences.length || !e.occurrences.every(validOcc)) return false;
+      if (e.deletedOccurrences != null && (!Array.isArray(e.deletedOccurrences) || !e.deletedOccurrences.every(validOcc))) return false;
+      return true;
+    }
+    return false;
+  }
+
+  LM.backup = () => JSON.parse(JSON.stringify({
+    app: 'Lastmark', backupVersion: 1, createdAt: new Date().toISOString(),
+    data: { entries: state.entries.concat(state.deletedEntries), reminders: state.reminders, settings: state.settings },
+  }));
+
+  LM.validateBackup = function (obj) {
+    if (!obj || typeof obj !== 'object' || obj.app !== 'Lastmark') return { ok: false, error: T('Not a Lastmark backup') };
+    if (obj.backupVersion !== 1) return { ok: false, error: T('Unsupported backup version') };
+    const d = obj.data;
+    const damaged = { ok: false, error: T('Backup is damaged') };
+    if (!d || typeof d !== 'object' || !Array.isArray(d.entries) || !d.entries.every(validEntry)) return damaged;
+    if (new Set(d.entries.map((e) => e.id)).size !== d.entries.length) return damaged;
+    if (d.reminders != null && !Array.isArray(d.reminders)) return damaged;
+    const entries = [], deletedEntries = [];
+    d.entries.forEach((e) => (e.deletedAt ? deletedEntries : entries).push(e));
+    return {
+      ok: true,
+      data: {
+        settings: cleanSettings(d.settings),
+        entries, deletedEntries,
+        reminders: (Array.isArray(d.reminders) ? d.reminders : []).filter((r) => r && validId(r.id) && typeof r.title === 'string' && validAt(r.at)),
+      },
+    };
+  };
+
+  LM.restoreBackup = function (obj) {
+    const v = LM.validateBackup(obj);
+    if (!v.ok) return Promise.resolve(v);
+    const auto = { id: 'auto-' + Date.now(), at: new Date().toISOString(), backup: LM.backup() };
+    let keep;
+    if (storeReady && store) keep = store.putBackup(auto).catch(() => {});
+    else { try { localStorage.setItem('lastmark.autobackup', JSON.stringify(auto)); } catch (e) {} keep = Promise.resolve(); }
+    const prev = { settings: state.settings, entries: state.entries, deletedEntries: state.deletedEntries, reminders: state.reminders };
+    return keep.then(() => {
+      applyData(v.data);
+      applyTheme(); applyLang();
+      return save();
+    }).then(() => {
+      if (saveFailed) { applyData(prev); applyTheme(); applyLang(); return { ok: false, error: T('Backup failed') }; }
+      syncReminders();
+      return { ok: true };
+    });
+  };
+
+  LM.ready = initStore().then(() => { applyTheme(); applyLang(); });
 })();

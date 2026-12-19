@@ -317,6 +317,14 @@
           prefRow('lang', 'language', t('Language'), s.lang === 'en' ? 'English' : 'Bahasa Indonesia')
         )}
       </section>
+      <section aria-labelledby="sec-backup" class="flex flex-col gap-gutter-xs">
+        ${sectionTitle('sec-backup', t('Backup & Restore'))}
+        ${card(
+          dataRow('export-backup', 'download', t('Export backup')) +
+          dataRow('restore-backup', 'upload', t('Restore from backup'))
+        )}
+        <input id="backup-file" type="file" accept="application/json,.json" hidden>
+      </section>
       ${archivedHtml}
       ${LM.ui.canInstall ? `<section aria-labelledby="sec-install" class="flex flex-col gap-gutter-xs pb-4">
         ${sectionTitle('sec-install', t('Install App'))}

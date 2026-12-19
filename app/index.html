@@ -18,8 +18,9 @@
   <script>
     (function () {
       try {
-        var d = JSON.parse(localStorage.getItem('lastmark.v1') || 'null');
-        var t = d && d.settings && d.settings.theme || 'light';
+        var p = JSON.parse(localStorage.getItem('lastmark.prefs') || 'null');
+        var d = p ? null : JSON.parse(localStorage.getItem('lastmark.v1') || 'null');
+        var t = p && p.theme || d && d.settings && d.settings.theme || 'light';
         var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark); if (dark) { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#141619'; } if (window.AndroidBridge && window.AndroidBridge.setBars) try { window.AndroidBridge.setBars(dark); } catch (e) {}
       } catch (e) {}
@@ -34,6 +35,7 @@
     <span class="material-symbols-outlined text-[18px] text-dark-primary">check_circle</span>
     <span id="toast-message" class="font-label text-label-md truncate">Updated</span>
   </div>
+  <script src="store.js" defer></script>
   <script src="core.js" defer></script>
   <script src="views-a.js" defer></script>
   <script src="views-b.js" defer></script>

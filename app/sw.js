@@ -1,8 +1,9 @@
-const CACHE = 'lastmark-v20';
+const CACHE = 'lastmark-v21';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './store.js',
   './core.js',
   './views-a.js',
   './views-b.js',
